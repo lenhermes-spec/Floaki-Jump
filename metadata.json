@@ -1,0 +1,6 @@
+{
+  "name": "floaki Jump",
+  "description": "Ein weihnachtliches Doodle Jump Arcade-Spiel mit High-Tech Neon-Licht Plattformen und dem glänzenden Chrom-Einhorn Floaki.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
