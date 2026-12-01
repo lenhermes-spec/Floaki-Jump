@@ -4,6 +4,13 @@
 
 import { FloakiCosmetic } from '../types/game';
 
+export type DeviceLayout = 'DESKTOP' | 'MOBILE';
+
+export const VIEWPORT_PRESETS: Record<DeviceLayout, { width: number; height: number }> = {
+  DESKTOP: { width: 760, height: 600 },
+  MOBILE: { width: 480, height: 760 },
+};
+
 export const CANVAS_WIDTH = 480;
 export const CANVAS_HEIGHT = 760;
 

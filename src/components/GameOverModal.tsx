@@ -1,42 +1,30 @@
 /**
- * floaki Jump - Game Over Modal
+ * Floaki Jump - Game Over Modal
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { RotateCcw, Trophy, Crosshair, ArrowUp, Home, Palette, Zap, Check } from 'lucide-react';
 import { GameStats } from '../types/game';
 
 interface GameOverModalProps {
   stats: GameStats;
   isNewHighScore: boolean;
+  username: string;
+  leaderboardSyncStatus: 'saving' | 'saved' | 'new_best' | 'error' | null;
   onRestart: () => void;
   onBackToMenu: () => void;
   onOpenShop: () => void;
-  onSaveScore?: (name: string) => void;
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   stats,
   isNewHighScore,
+  username,
+  leaderboardSyncStatus,
   onRestart,
   onBackToMenu,
   onOpenShop,
-  onSaveScore,
 }) => {
-  const [playerName, setPlayerName] = useState<string>(() => {
-    return localStorage.getItem('floaki_player_name') || '';
-  });
-  const [scoreSaved, setScoreSaved] = useState<boolean>(false);
-
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (scoreSaved || !onSaveScore || stats.score <= 0) return;
-    const cleanName = playerName.trim() || 'Floaki-Spieler';
-    localStorage.setItem('floaki_player_name', cleanName);
-    onSaveScore(cleanName);
-    setScoreSaved(true);
-  };
-
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
       <div className="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl p-6 shadow-2xl shadow-rose-950/20 flex flex-col items-center text-center">
@@ -66,38 +54,28 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </div>
         </div>
 
-        {/* Save to Leaderboard */}
-        {onSaveScore && stats.score > 0 && (
-          <form onSubmit={handleSave} className="w-full mb-3 flex gap-2">
-            <input
-              type="text"
-              value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
-              maxLength={18}
-              disabled={scoreSaved}
-              placeholder="Dein Name für Bestenliste"
-              aria-label="Dein Name für die Bestenliste"
-              className="flex-1 min-w-0 px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={scoreSaved}
-              className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1 ${
-                scoreSaved
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-default'
-                  : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-              }`}
-            >
-              {scoreSaved ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Eingetragen</span>
-                </>
-              ) : (
-                <span>Eintragen</span>
-              )}
-            </button>
-          </form>
+        {/* Live Leaderboard Sync Status */}
+        {stats.score > 0 && leaderboardSyncStatus && (
+          <div className="w-full mb-3 text-xs flex items-center justify-center gap-1.5 text-slate-300">
+            {leaderboardSyncStatus === 'saving' && (
+              <span>Aktualisiere Bestenliste für {username}...</span>
+            )}
+            {leaderboardSyncStatus === 'new_best' && (
+              <span className="text-emerald-400 font-semibold inline-flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" />
+                Neuer persönlicher Bestwert für {username} gespeichert!
+              </span>
+            )}
+            {leaderboardSyncStatus === 'saved' && (
+              <span className="text-slate-400 inline-flex items-center gap-1">
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                Bestenliste geprüft ({username})
+              </span>
+            )}
+            {leaderboardSyncStatus === 'error' && (
+              <span className="text-rose-400">Score konnte nicht gespeichert werden.</span>
+            )}
+          </div>
         )}
 
         {/* Stats Grid */}

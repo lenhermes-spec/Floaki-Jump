@@ -1,22 +1,26 @@
 /**
- * floaki Jump - Start Menu Modal
+ * Floaki Jump - Start Menu Modal
  */
 
 import React from 'react';
-import { Play, Sparkles, Palette, HelpCircle, Trophy, Crosshair } from 'lucide-react';
+import { Play, Sparkles, Palette, HelpCircle, Trophy, Crosshair, UserCheck } from 'lucide-react';
 
 interface StartModalProps {
   highScore: number;
+  username: string;
   onStartGame: () => void;
   onOpenShop: () => void;
   onOpenInstructions: () => void;
+  onEditProfile: () => void;
 }
 
 export const StartModal: React.FC<StartModalProps> = ({
   highScore,
+  username,
   onStartGame,
   onOpenShop,
   onOpenInstructions,
+  onEditProfile,
 }) => {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
@@ -30,6 +34,20 @@ export const StartModal: React.FC<StartModalProps> = ({
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_0_20px_rgba(16,185,129,0.6)]">
             Floaki <span className="text-emerald-400">Jump</span>
           </h1>
+        </div>
+
+        {/* Active Player Tag */}
+        <div className="mt-1 mb-1 flex items-center gap-2 text-xs text-slate-300">
+          <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="font-medium text-white">{username}</span>
+          <span aria-hidden="true" className="text-slate-600">·</span>
+          <button
+            type="button"
+            onClick={onEditProfile}
+            className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 cursor-pointer"
+          >
+            Daten ändern
+          </button>
         </div>
 
         {/* Hero Floaki Unicorn Preview */}

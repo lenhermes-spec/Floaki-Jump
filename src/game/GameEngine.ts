@@ -33,6 +33,8 @@ interface ActiveCosmetics {
 export class GameEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  private width: number = CANVAS_WIDTH;
+  private height: number = CANVAS_HEIGHT;
   private animationFrameId: number | null = null;
   private lastTime: number = 0;
 
@@ -105,10 +107,14 @@ export class GameEngine {
   constructor(
     canvas: HTMLCanvasElement,
     onStatsUpdate?: (stats: GameStats) => void,
-    onGameOver?: (stats: GameStats) => void
+    onGameOver?: (stats: GameStats) => void,
+    initialWidth: number = CANVAS_WIDTH,
+    initialHeight: number = CANVAS_HEIGHT
   ) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
+    this.width = initialWidth;
+    this.height = initialHeight;
     this.onStatsUpdate = onStatsUpdate;
     this.onGameOver = onGameOver;
 
@@ -129,10 +135,10 @@ export class GameEngine {
     }
 
     // Initialize Snowflake ambient background particles
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 55; i++) {
       this.snowflakes.push({
-        x: Math.random() * CANVAS_WIDTH,
-        y: Math.random() * CANVAS_HEIGHT,
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
         size: Math.random() * 2.5 + 1.2,
         speed: Math.random() * 0.7 + 0.4,
         wobble: Math.random() * Math.PI * 2,
@@ -159,9 +165,28 @@ export class GameEngine {
     localStorage.setItem('floaki_equipped_cosmetics', JSON.stringify(cosmetics));
   }
 
+  public setDimensions(width: number, height: number) {
+    if (this.width === width && this.height === height) return;
+    this.width = width;
+    this.height = height;
+    this.snowflakes = [];
+    for (let i = 0; i < 55; i++) {
+      this.snowflakes.push({
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        size: Math.random() * 2.5 + 1.2,
+        speed: Math.random() * 0.7 + 0.4,
+        wobble: Math.random() * Math.PI * 2,
+      });
+    }
+    this.state = 'MENU';
+    this.resetGame();
+    this.render();
+  }
+
   public resetGame() {
-    this.player.x = CANVAS_WIDTH / 2 - UNICORN_SIZE.WIDTH / 2;
-    this.player.y = CANVAS_HEIGHT - 220;
+    this.player.x = this.width / 2 - UNICORN_SIZE.WIDTH / 2;
+    this.player.y = this.height - 220;
     this.player.vx = 0;
     this.player.vy = PHYSICS.JUMP_FORCE;
     this.player.facingRight = true;
@@ -173,7 +198,7 @@ export class GameEngine {
 
     this.cameraY = 0;
     this.highestY = this.player.y;
-    this.nextPlatformY = CANVAS_HEIGHT - 60;
+    this.nextPlatformY = this.height - 60;
     this.nextPlatformId = 1;
     this.nextItemId = 1;
     this.nextMonsterId = 1;
@@ -194,8 +219,8 @@ export class GameEngine {
     // Create starting safety platform directly under player
     this.platforms.push({
       id: this.nextPlatformId++,
-      x: CANVAS_WIDTH / 2 - 45,
-      y: CANVAS_HEIGHT - 120,
+      x: this.width / 2 - 45,
+      y: this.height - 120,
       width: 90,
       height: PLATFORM_CONFIG.HEIGHT,
       type: 'STANDARD',
@@ -206,7 +231,7 @@ export class GameEngine {
     });
 
     // Populate initial ladder of platforms
-    while (this.nextPlatformY > -CANVAS_HEIGHT) {
+    while (this.nextPlatformY > -this.height) {
       this.spawnNextPlatform();
     }
   }
@@ -241,6 +266,9 @@ export class GameEngine {
   // --- CONTROLS ---
   public setKey(key: 'left' | 'right' | 'shoot', active: boolean) {
     this.keys[key] = active;
+    if ((key === 'left' || key === 'right') && active) {
+      this.targetX = null;
+    }
     if (key === 'shoot' && active && this.canShoot && this.state === 'PLAYING') {
       this.shootLaser();
     }
@@ -343,7 +371,7 @@ export class GameEngine {
     }
 
     const width = PLATFORM_CONFIG.WIDTH;
-    const x = Math.max(15, Math.min(CANVAS_WIDTH - width - 15, Math.random() * (CANVAS_WIDTH - width)));
+    const x = Math.max(15, Math.min(this.width - width - 15, Math.random() * (this.width - width)));
 
     const platform: Platform = {
       id: this.nextPlatformId++,
@@ -355,7 +383,7 @@ export class GameEngine {
       vx: type === 'MOVING' ? (Math.random() > 0.5 ? moveSpeed : -moveSpeed) : 0,
       vy: 0,
       minX: 10,
-      maxX: CANVAS_WIDTH - width - 10,
+      maxX: this.width - width - 10,
       minY: y - 55,
       maxY: y + 55,
       broken: false,
@@ -418,7 +446,7 @@ export class GameEngine {
 
       this.monsters.push({
         id: this.nextMonsterId++,
-        x: Math.random() * (CANVAS_WIDTH - 90) + 20,
+        x: Math.random() * (this.width - 90) + 20,
         y: y - 55 - Math.random() * 25,
         width: 48,
         height: 48,
@@ -535,8 +563,8 @@ export class GameEngine {
 
     // Screen wrap
     if (this.player.x < -UNICORN_SIZE.WIDTH * 0.6) {
-      this.player.x = CANVAS_WIDTH - UNICORN_SIZE.WIDTH * 0.4;
-    } else if (this.player.x > CANVAS_WIDTH - UNICORN_SIZE.WIDTH * 0.4) {
+      this.player.x = this.width - UNICORN_SIZE.WIDTH * 0.4;
+    } else if (this.player.x > this.width - UNICORN_SIZE.WIDTH * 0.4) {
       this.player.x = -UNICORN_SIZE.WIDTH * 0.6;
     }
 
@@ -565,7 +593,7 @@ export class GameEngine {
     }
 
     // 4. CAMERA UPWARD SCROLLING
-    const thresholdY = CANVAS_HEIGHT * 0.45;
+    const thresholdY = this.height * 0.45;
     if (this.player.y < thresholdY) {
       const deltaY = thresholdY - this.player.y;
       this.player.y = thresholdY;
@@ -651,7 +679,7 @@ export class GameEngine {
         p.pieceAngle = (p.pieceAngle || 0) + 0.05;
         p.breakProgress = (p.breakProgress || 0) + 0.04;
 
-        if (p.y > CANVAS_HEIGHT + 70) {
+        if (p.y > this.height + 70) {
           this.platforms.splice(i, 1);
           continue;
         }
@@ -776,13 +804,13 @@ export class GameEngine {
       }
 
       // Remove platforms far below viewport
-      if (p.y > CANVAS_HEIGHT + 70 && !p.broken) {
+      if (p.y > this.height + 70 && !p.broken) {
         this.platforms.splice(i, 1);
       }
     }
 
     // Keep generating new platforms above as needed
-    while (this.nextPlatformY > -CANVAS_HEIGHT) {
+    while (this.nextPlatformY > -this.height) {
       this.spawnNextPlatform();
     }
 
@@ -808,7 +836,7 @@ export class GameEngine {
         }
       }
 
-      if (item.y > CANVAS_HEIGHT + 60 || item.collected) {
+      if (item.y > this.height + 60 || item.collected) {
         this.items.splice(i, 1);
       }
     }
@@ -818,7 +846,7 @@ export class GameEngine {
       const m = this.monsters[i];
       if (m.alive) {
         m.x += m.vx;
-        if (m.x <= 15 || m.x >= CANVAS_WIDTH - m.width - 15) {
+        if (m.x <= 15 || m.x >= this.width - m.width - 15) {
           m.vx *= -1;
         }
 
@@ -867,7 +895,7 @@ export class GameEngine {
         }
       }
 
-      if (m.y > CANVAS_HEIGHT + 80) {
+      if (m.y > this.height + 80) {
         this.monsters.splice(i, 1);
       }
     }
@@ -921,14 +949,14 @@ export class GameEngine {
       snow.y += snow.speed;
       snow.wobble += 0.03;
       snow.x += Math.sin(snow.wobble) * 0.4;
-      if (snow.y > CANVAS_HEIGHT) {
+      if (snow.y > this.height) {
         snow.y = -10;
-        snow.x = Math.random() * CANVAS_WIDTH;
+        snow.x = Math.random() * this.width;
       }
     }
 
     // 11. CHECK FALL DEATH (GAME OVER)
-    if (this.player.y > CANVAS_HEIGHT + 30) {
+    if (this.player.y > this.height + 30) {
       this.triggerGameOver();
     }
 
@@ -1021,11 +1049,11 @@ export class GameEngine {
   // --- RENDER ---
   public render() {
     const ctx = this.ctx;
-    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.clearRect(0, 0, this.width, this.height);
 
     // 1. Festive High-Tech Sky Gradient Background
     const altitude = this.stats.altitudeMeters;
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
     if (altitude < 400) {
       bgGrad.addColorStop(0, '#061325');
       bgGrad.addColorStop(1, '#020712');
@@ -1039,7 +1067,7 @@ export class GameEngine {
       bgGrad.addColorStop(1, '#030712');
     }
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.fillRect(0, 0, this.width, this.height);
 
     // 2. Parallax Cyber Aurora Ribbons
     this.renderAurora(ctx);
@@ -1112,11 +1140,11 @@ export class GameEngine {
 
     ctx.beginPath();
     ctx.moveTo(0, 80);
-    for (let x = 0; x <= CANVAS_WIDTH; x += 30) {
+    for (let x = 0; x <= this.width; x += 30) {
       const y = 140 + Math.sin(x * 0.015 + time) * 35 + Math.cos(x * 0.02 - time * 0.5) * 20;
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(CANVAS_WIDTH, 0);
+    ctx.lineTo(this.width, 0);
     ctx.lineTo(0, 0);
     const grad1 = ctx.createLinearGradient(0, 0, 0, 220);
     grad1.addColorStop(0, '#10b981');
@@ -1126,11 +1154,11 @@ export class GameEngine {
 
     ctx.beginPath();
     ctx.moveTo(0, 160);
-    for (let x = 0; x <= CANVAS_WIDTH; x += 30) {
+    for (let x = 0; x <= this.width; x += 30) {
       const y = 200 + Math.sin(x * 0.012 - time * 1.2) * 45;
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(CANVAS_WIDTH, 0);
+    ctx.lineTo(this.width, 0);
     ctx.lineTo(0, 0);
     const grad2 = ctx.createLinearGradient(0, 0, 0, 280);
     grad2.addColorStop(0, '#06b6d4');
@@ -1148,18 +1176,18 @@ export class GameEngine {
     ctx.lineWidth = 1;
 
     const gridSpacing = 40;
-    for (let x = 0; x <= CANVAS_WIDTH; x += gridSpacing) {
+    for (let x = 0; x <= this.width; x += gridSpacing) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
-      ctx.lineTo(x, CANVAS_HEIGHT);
+      ctx.lineTo(x, this.height);
       ctx.stroke();
     }
 
     const offset = (this.cameraY * 0.5) % gridSpacing;
-    for (let y = offset; y <= CANVAS_HEIGHT; y += gridSpacing) {
+    for (let y = offset; y <= this.height; y += gridSpacing) {
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(CANVAS_WIDTH, y);
+      ctx.lineTo(this.width, y);
       ctx.stroke();
     }
     ctx.restore();
@@ -1168,10 +1196,9 @@ export class GameEngine {
   private renderDistantCyberTrees(ctx: CanvasRenderingContext2D) {
     ctx.save();
     ctx.globalAlpha = 0.22;
-    const treeY = CANVAS_HEIGHT - 60 + ((this.cameraY * 0.08) % 300);
-    const treePositions = [40, 120, 210, 310, 420];
+    const treeY = this.height - 60 + ((this.cameraY * 0.08) % 300);
 
-    for (const tx of treePositions) {
+    for (let tx = 45; tx < this.width - 20; tx += 95) {
       ctx.fillStyle = '#064e3b';
       ctx.beginPath();
       ctx.moveTo(tx, treeY - 80);

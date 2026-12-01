@@ -111,11 +111,18 @@ export interface GameStats {
   maxCombo: number;
 }
 
+export interface PlayerProfile {
+  email: string;
+  name: string;
+  username: string;
+  acceptedTerms: boolean;
+}
+
 export interface LeaderboardEntry {
   id: string;
-  name: string;
+  uid: string;
+  username: string;
   score: number;
   altitudeMeters: number;
-  isPlayer?: boolean;
 }
 

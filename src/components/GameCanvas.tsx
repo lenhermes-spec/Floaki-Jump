@@ -1,27 +1,52 @@
 /**
- * floaki Jump - GameCanvas Container Component
+ * Floaki Jump - GameCanvas Container Component
  */
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from '../game/constants';
 import { GameEngine } from '../game/GameEngine';
-import { GameState, GameStats } from '../types/game';
+import { GameState, GameStats, PlayerProfile } from '../types/game';
 import { HUD } from './HUD';
 import { StartModal } from './StartModal';
 import { GameOverModal } from './GameOverModal';
 import { CosmeticsModal } from './CosmeticsModal';
 import { InstructionsModal } from './InstructionsModal';
+import { PlayerRegistrationModal } from './PlayerRegistrationModal';
 import { soundManager } from '../utils/audio';
 import { ChevronLeft, ChevronRight, Crosshair, Maximize2, Minimize2 } from 'lucide-react';
 
 interface GameCanvasProps {
-  onAddLeaderboardEntry?: (name: string, score: number, altitudeMeters: number) => void;
+  playerProfile: PlayerProfile;
+  isProfileConfirmed: boolean;
+  isSignedIn: boolean;
+  isSavingProfile: boolean;
+  profileError: string | null;
+  leaderboardSyncStatus: 'saving' | 'saved' | 'new_best' | 'error' | null;
+  onSubmitProfile: (profile: PlayerProfile) => Promise<void>;
+  onEditProfile: () => void;
+  onSignOut: () => Promise<void>;
+  onRoundComplete: (score: number, altitudeMeters: number) => void;
 }
 
-export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry }) => {
+export const GameCanvas: React.FC<GameCanvasProps> = ({
+  playerProfile,
+  isProfileConfirmed,
+  isSignedIn,
+  isSavingProfile,
+  profileError,
+  leaderboardSyncStatus,
+  onSubmitProfile,
+  onEditProfile,
+  onSignOut,
+  onRoundComplete,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
+  const onRoundCompleteRef = useRef(onRoundComplete);
+  onRoundCompleteRef.current = onRoundComplete;
+  const isProfileConfirmedRef = useRef(isProfileConfirmed);
+  isProfileConfirmedRef.current = isProfileConfirmed;
 
   // React states
   const [gameState, setGameState] = useState<GameState>('MENU');
@@ -51,7 +76,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Retina / High DPI setup
     const dpr = window.devicePixelRatio || 1;
     canvas.width = CANVAS_WIDTH * dpr;
     canvas.height = CANVAS_HEIGHT * dpr;
@@ -72,6 +96,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
       (finalStats) => {
         setGameState('GAME_OVER');
         setIsNewHighScore(finalStats.score > 0 && finalStats.score >= finalStats.highScore);
+        onRoundCompleteRef.current(finalStats.score, finalStats.altitudeMeters);
       }
     );
 
@@ -87,7 +112,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
   // Keyboard Event Listeners
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (
+        !isProfileConfirmedRef.current ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
         return;
       }
       const engine = engineRef.current;
@@ -106,9 +135,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
           setIsPaused(engine.state === 'PAUSED');
         }
       } else if (e.code === 'Enter') {
-        if (engine.state === 'GAME_OVER') {
-          handleStartOrRestart();
-        } else if (engine.state === 'MENU') {
+        if (engine.state === 'GAME_OVER' || engine.state === 'MENU') {
           handleStartOrRestart();
         }
       }
@@ -135,7 +162,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
     };
   }, []);
 
-  // Pointer & Mouse interactions (move to steer, click to shoot)
+  // Pointer & Mouse interactions
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const engine = engineRef.current;
     if (!engine) return;
@@ -168,7 +195,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
   // Actions
   const handleStartOrRestart = () => {
     const engine = engineRef.current;
-    if (!engine) return;
+    if (!engine || !isProfileConfirmedRef.current) return;
 
     setShowShop(false);
     setShowInstructions(false);
@@ -255,7 +282,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
         />
       )}
 
-      {/* On-Screen Mobile Touch Controls (visible on touch devices or small screens) */}
+      {/* On-Screen Mobile Touch Controls */}
       {gameState === 'PLAYING' && (
         <div className="absolute bottom-3 left-0 right-0 px-4 flex items-center justify-between z-20 pointer-events-none">
           <div className="flex gap-2 pointer-events-auto">
@@ -301,13 +328,27 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
         {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
       </button>
 
+      {/* Initial Player Registration Modal (E-Mail, Name, Username) */}
+      {!isProfileConfirmed && gameState === 'MENU' && (
+        <PlayerRegistrationModal
+          initialProfile={playerProfile}
+          isSignedIn={isSignedIn}
+          isSaving={isSavingProfile}
+          errorMessage={profileError}
+          onSubmit={onSubmitProfile}
+          onSignOut={isSignedIn ? onSignOut : undefined}
+        />
+      )}
+
       {/* Start Menu Modal */}
-      {gameState === 'MENU' && (
+      {isProfileConfirmed && gameState === 'MENU' && (
         <StartModal
           highScore={stats.highScore}
+          username={playerProfile.username}
           onStartGame={handleStartOrRestart}
           onOpenShop={() => setShowShop(true)}
           onOpenInstructions={() => setShowInstructions(true)}
+          onEditProfile={onEditProfile}
         />
       )}
 
@@ -316,14 +357,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onAddLeaderboardEntry })
         <GameOverModal
           stats={stats}
           isNewHighScore={isNewHighScore}
+          username={playerProfile.username}
+          leaderboardSyncStatus={leaderboardSyncStatus}
           onRestart={handleStartOrRestart}
           onBackToMenu={() => setGameState('MENU')}
           onOpenShop={() => setShowShop(true)}
-          onSaveScore={
-            onAddLeaderboardEntry
-              ? (name) => onAddLeaderboardEntry(name, stats.score, stats.altitudeMeters)
-              : undefined
-          }
         />
       )}
 
