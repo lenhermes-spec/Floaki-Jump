@@ -15,10 +15,26 @@ import {
   savePlayerProfile,
   submitLeaderboardScore,
   subscribeLeaderboard,
+  generateRandomUsername,
+  PROFILE_LIMITS,
   type User,
 } from './firebase';
 
-const USERNAME_STORAGE_KEY = 'floaki_username';
+const ASSIGNED_USERNAME_KEY = 'floaki_assigned_username';
+
+function getOrCreateRandomUsername(): string {
+  const stored = localStorage.getItem(ASSIGNED_USERNAME_KEY)?.trim() ?? '';
+  if (
+    stored.length >= PROFILE_LIMITS.USERNAME_MIN &&
+    stored.length <= PROFILE_LIMITS.USERNAME_MAX &&
+    PROFILE_LIMITS.USERNAME_REGEX.test(stored)
+  ) {
+    return stored;
+  }
+  const generated = generateRandomUsername();
+  localStorage.setItem(ASSIGNED_USERNAME_KEY, generated);
+  return generated;
+}
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -27,10 +43,9 @@ export default function App() {
   const [playerProfile, setPlayerProfile] = useState<PlayerProfile>(() => ({
     email: '',
     name: '',
-    username: localStorage.getItem(USERNAME_STORAGE_KEY) || '',
+    username: getOrCreateRandomUsername(),
     acceptedTerms: false,
   }));
-  const [hasUsername, setHasUsername] = useState<boolean>(false);
   const [isSavingSweepstakes, setIsSavingSweepstakes] = useState<boolean>(false);
   const [sweepstakesError, setSweepstakesError] = useState<string | null>(null);
 
@@ -56,17 +71,19 @@ export default function App() {
         try {
           const saved = await fetchPlayerProfile(user.uid);
           if (saved) {
-            setPlayerProfile((prev) => ({
+            const resolvedUsername = saved.username || getOrCreateRandomUsername();
+            localStorage.setItem(ASSIGNED_USERNAME_KEY, resolvedUsername);
+            setPlayerProfile({
               email: saved.email,
               name: saved.name,
-              username: prev.username || saved.username,
+              username: resolvedUsername,
               acceptedTerms: saved.acceptedTerms,
-            }));
+            });
           } else {
             setPlayerProfile((prev) => ({
               email: prev.email || user.email || '',
               name: prev.name || user.displayName || '',
-              username: prev.username || '',
+              username: prev.username || getOrCreateRandomUsername(),
               acceptedTerms: prev.acceptedTerms,
             }));
           }
@@ -74,7 +91,7 @@ export default function App() {
           setPlayerProfile((prev) => ({
             email: prev.email || user.email || '',
             name: prev.name || user.displayName || '',
-            username: prev.username || '',
+            username: prev.username || getOrCreateRandomUsername(),
             acceptedTerms: prev.acceptedTerms,
           }));
         }
@@ -110,12 +127,6 @@ export default function App() {
     return () => unsubscribe();
   }, [isAuthReady, currentUser]);
 
-  const handleSubmitUsername = useCallback((username: string) => {
-    localStorage.setItem(USERNAME_STORAGE_KEY, username);
-    setPlayerProfile((prev) => ({ ...prev, username }));
-    setHasUsername(true);
-  }, []);
-
   const handleSubmitSweepstakes = useCallback(
     async (profile: PlayerProfile) => {
       setIsSavingSweepstakes(true);
@@ -125,8 +136,12 @@ export default function App() {
         if (!user) {
           user = await signInWithGoogle();
         }
-        const saved = await savePlayerProfile(user.uid, profile);
-        localStorage.setItem(USERNAME_STORAGE_KEY, saved.username);
+        const assignedUsername = playerProfile.username || getOrCreateRandomUsername();
+        const saved = await savePlayerProfile(user.uid, {
+          ...profile,
+          username: assignedUsername,
+        });
+        localStorage.setItem(ASSIGNED_USERNAME_KEY, saved.username);
         setPlayerProfile(saved);
 
         // If player already achieved a score before signing up, submit it to leaderboard now
@@ -150,7 +165,7 @@ export default function App() {
         setIsSavingSweepstakes(false);
       }
     },
-    [currentUser, bestLocalRun]
+    [currentUser, bestLocalRun, playerProfile.username]
   );
 
   const handleSignInFromLeaderboard = useCallback(async () => {
@@ -209,14 +224,11 @@ export default function App() {
         <div className="w-full max-w-[480px] flex justify-center shrink-0">
           <GameCanvas
             playerProfile={playerProfile}
-            hasUsername={hasUsername}
             isSweepstakesRegistered={isSweepstakesRegistered}
             isSignedIn={Boolean(currentUser)}
             isSavingSweepstakes={isSavingSweepstakes}
             sweepstakesError={sweepstakesError}
             leaderboardSyncStatus={leaderboardSyncStatus}
-            onSubmitUsername={handleSubmitUsername}
-            onEditUsername={() => setHasUsername(false)}
             onSubmitSweepstakes={handleSubmitSweepstakes}
             onRoundComplete={handleRoundComplete}
           />

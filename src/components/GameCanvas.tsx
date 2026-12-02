@@ -11,34 +11,27 @@ import { StartModal } from './StartModal';
 import { GameOverModal } from './GameOverModal';
 import { CosmeticsModal } from './CosmeticsModal';
 import { InstructionsModal } from './InstructionsModal';
-import { UsernameEntryModal } from './UsernameEntryModal';
 import { SweepstakesModal } from './SweepstakesModal';
 import { ChevronLeft, ChevronRight, Crosshair, Maximize2, Minimize2 } from 'lucide-react';
 
 interface GameCanvasProps {
   playerProfile: PlayerProfile;
-  hasUsername: boolean;
   isSweepstakesRegistered: boolean;
   isSignedIn: boolean;
   isSavingSweepstakes: boolean;
   sweepstakesError: string | null;
   leaderboardSyncStatus: 'saving' | 'saved' | 'new_best' | 'error' | null;
-  onSubmitUsername: (username: string) => void;
-  onEditUsername: () => void;
   onSubmitSweepstakes: (profile: PlayerProfile) => Promise<void>;
   onRoundComplete: (score: number, altitudeMeters: number) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   playerProfile,
-  hasUsername,
   isSweepstakesRegistered,
   isSignedIn,
   isSavingSweepstakes,
   sweepstakesError,
   leaderboardSyncStatus,
-  onSubmitUsername,
-  onEditUsername,
   onSubmitSweepstakes,
   onRoundComplete,
 }) => {
@@ -47,8 +40,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const engineRef = useRef<GameEngine | null>(null);
   const onRoundCompleteRef = useRef(onRoundComplete);
   onRoundCompleteRef.current = onRoundComplete;
-  const hasUsernameRef = useRef(hasUsername);
-  hasUsernameRef.current = hasUsername;
 
   // React states
   const [gameState, setGameState] = useState<GameState>('MENU');
@@ -116,7 +107,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
-        !hasUsernameRef.current ||
         showSweepstakesRef.current ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -199,7 +189,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   // Actions
   const handleStartOrRestart = () => {
     const engine = engineRef.current;
-    if (!engine || !hasUsernameRef.current) return;
+    if (!engine) return;
 
     setShowShop(false);
     setShowInstructions(false);
@@ -322,16 +312,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
       </button>
 
-      {/* Initial Username-Only Prompt */}
-      {!hasUsername && gameState === 'MENU' && (
-        <UsernameEntryModal
-          initialUsername={playerProfile.username}
-          onSubmit={onSubmitUsername}
-        />
-      )}
-
       {/* Start Menu Modal */}
-      {hasUsername && gameState === 'MENU' && (
+      {gameState === 'MENU' && (
         <StartModal
           highScore={stats.highScore}
           username={playerProfile.username}
@@ -339,7 +321,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           onStartGame={handleStartOrRestart}
           onOpenShop={() => setShowShop(true)}
           onOpenInstructions={() => setShowInstructions(true)}
-          onEditUsername={onEditUsername}
           onOpenSweepstakes={() => setShowSweepstakes(true)}
         />
       )}

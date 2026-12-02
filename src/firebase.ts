@@ -119,6 +119,59 @@ export async function signInWithGoogle(): Promise<User> {
   return result.user;
 }
 
+export function generateRandomUsername(): string {
+  const adjectives = [
+    'Cyber',
+    'Frost',
+    'Neon',
+    'Turbo',
+    'Polar',
+    'Pixel',
+    'Stern',
+    'Laser',
+    'Winter',
+    'Blitz',
+    'Chrom',
+    'Nord',
+    'Astro',
+    'Komet',
+    'Schnee',
+    'Glanz',
+  ];
+  const nouns = [
+    'Floaki',
+    'Einhorn',
+    'Falke',
+    'Fuchs',
+    'Rentier',
+    'Wichtel',
+    'Drache',
+    'Luchs',
+    'Pinguin',
+    'Pilot',
+    'Gleiter',
+    'Sprung',
+    'Titan',
+    'Ritter',
+    'Stern',
+    'Funken',
+  ];
+
+  const getRandInt = (max: number): number => {
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  };
+
+  const adj = adjectives[getRandInt(adjectives.length)];
+  const noun = nouns[getRandInt(nouns.length)];
+  const num = 100 + getRandInt(9000);
+  return `${adj}${noun}${num}`.slice(0, PROFILE_LIMITS.USERNAME_MAX);
+}
+
 export function validateProfileInput(input: PlayerProfile): string | null {
   const email = input.email.trim();
   const name = input.name.trim();

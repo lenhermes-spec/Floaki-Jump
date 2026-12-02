@@ -21,7 +21,6 @@ interface StartModalProps {
   onStartGame: () => void;
   onOpenShop: () => void;
   onOpenInstructions: () => void;
-  onEditUsername: () => void;
   onOpenSweepstakes: () => void;
 }
 
@@ -32,7 +31,6 @@ export const StartModal: React.FC<StartModalProps> = ({
   onStartGame,
   onOpenShop,
   onOpenInstructions,
-  onEditUsername,
   onOpenSweepstakes,
 }) => {
   return (
@@ -51,16 +49,10 @@ export const StartModal: React.FC<StartModalProps> = ({
 
         {/* Active Player Tag */}
         <div className="mt-1 mb-1 flex items-center gap-2 text-xs text-slate-300">
-          <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="font-medium text-white">{username}</span>
           <span aria-hidden="true" className="text-slate-600">·</span>
-          <button
-            type="button"
-            onClick={onEditUsername}
-            className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 cursor-pointer"
-          >
-            Username ändern
-          </button>
+          <span className="text-slate-400">Zufällig zugeordnet</span>
         </div>
 
         {/* Hero Floaki Unicorn Preview */}

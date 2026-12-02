@@ -14,6 +14,7 @@ import {
   Trophy,
   ShieldCheck,
   FileText,
+  Lock,
 } from 'lucide-react';
 import { PlayerProfile } from '../types/game';
 import { PROFILE_LIMITS, validateProfileInput } from '../firebase';
@@ -39,19 +40,17 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
 }) => {
   const [email, setEmail] = useState(initialProfile.email);
   const [name, setName] = useState(initialProfile.name);
-  const [username, setUsername] = useState(initialProfile.username);
+  const assignedUsername = initialProfile.username;
   const [acceptedTerms, setAcceptedTerms] = useState(Boolean(initialProfile.acceptedTerms));
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialProfile.email && !email) setEmail(initialProfile.email);
     if (initialProfile.name && !name) setName(initialProfile.name);
-    if (initialProfile.username && !username) setUsername(initialProfile.username);
     if (initialProfile.acceptedTerms) setAcceptedTerms(true);
   }, [
     initialProfile.email,
     initialProfile.name,
-    initialProfile.username,
     initialProfile.acceptedTerms,
   ]);
 
@@ -60,7 +59,7 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
     const candidate: PlayerProfile = {
       email: email.trim(),
       name: name.trim(),
-      username: username.trim(),
+      username: assignedUsername.trim(),
       acceptedTerms,
     };
     const validationErr = validateProfileInput(candidate);
@@ -117,25 +116,18 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-3">
           <div>
-            <label
-              htmlFor="sweepstakes-username"
-              className="block text-xs font-semibold text-slate-300 mb-1"
-            >
-              Username (in der Bestenliste)
-            </label>
-            <div className="relative group">
-              <AtSign className="w-4 h-4 text-slate-400 group-focus-within:text-amber-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
-              <input
-                id="sweepstakes-username"
-                type="text"
-                required
-                minLength={PROFILE_LIMITS.USERNAME_MIN}
-                maxLength={PROFILE_LIMITS.USERNAME_MAX}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="z.B. CyberFloaki"
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-950/85 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 transition-colors"
-              />
+            <div className="flex items-center justify-between mb-1">
+              <span className="block text-xs font-semibold text-slate-300">
+                Username (zufällig zugeordnet)
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                <Lock className="w-3 h-3" />
+                <span>Fest zugeteilt</span>
+              </span>
+            </div>
+            <div className="w-full px-3 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl text-sm text-emerald-300 font-semibold flex items-center gap-2">
+              <AtSign className="w-4 h-4 text-slate-400 shrink-0" />
+              <span className="truncate">{assignedUsername}</span>
             </div>
           </div>
 
