@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Trophy, Loader2, Lock } from 'lucide-react';
+import { Trophy, Loader2, LogIn } from 'lucide-react';
 import { LeaderboardEntry } from '../types/game';
 
 interface LeaderboardProps {
@@ -12,6 +12,7 @@ interface LeaderboardProps {
   isAuthReady: boolean;
   isLoading: boolean;
   error: string | null;
+  onSignIn: () => Promise<void>;
 }
 
 export const Leaderboard: React.FC<LeaderboardProps> = ({
@@ -20,6 +21,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   isAuthReady,
   isLoading,
   error,
+  onSignIn,
 }) => {
   const sortedEntries = [...entries]
     .sort((a, b) => b.score - a.score)
@@ -46,11 +48,18 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
           <span>Lade Bestenliste...</span>
         </div>
       ) : !currentUserId ? (
-        <div className="py-10 px-3 text-center flex flex-col items-center gap-2 text-xs text-slate-400">
-          <Lock className="w-5 h-5 text-slate-500" />
+        <div className="py-8 px-3 text-center flex flex-col items-center gap-3 text-xs text-slate-400">
           <p className="leading-relaxed">
-            Melde dich im Startfeld an, um die aktuelle Live-Bestenliste zu sehen und deine Scores zu speichern.
+            Melde dich mit Google an, um die Live-Bestenliste zu sehen und deine Scores dauerhaft zu speichern.
           </p>
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Mit Google verbinden</span>
+          </button>
         </div>
       ) : error ? (
         <div className="py-6 px-3 text-center text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl">

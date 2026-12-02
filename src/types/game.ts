@@ -109,6 +109,7 @@ export interface GameStats {
   monstersDefeated: number;
   platformsBounced: number;
   maxCombo: number;
+  elapsedSeconds: number;
 }
 
 export interface PlayerProfile {

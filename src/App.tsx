@@ -11,7 +11,6 @@ import {
   auth,
   onAuthStateChanged,
   signInWithGoogle,
-  signOut,
   fetchPlayerProfile,
   savePlayerProfile,
   submitLeaderboardScore,
@@ -19,19 +18,26 @@ import {
   type User,
 } from './firebase';
 
+const USERNAME_STORAGE_KEY = 'floaki_username';
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
 
-  const [playerProfile, setPlayerProfile] = useState<PlayerProfile>({
+  const [playerProfile, setPlayerProfile] = useState<PlayerProfile>(() => ({
     email: '',
     name: '',
-    username: '',
+    username: localStorage.getItem(USERNAME_STORAGE_KEY) || '',
     acceptedTerms: false,
+  }));
+  const [hasUsername, setHasUsername] = useState<boolean>(false);
+  const [isSavingSweepstakes, setIsSavingSweepstakes] = useState<boolean>(false);
+  const [sweepstakesError, setSweepstakesError] = useState<string | null>(null);
+
+  const [bestLocalRun, setBestLocalRun] = useState<{ score: number; altitudeMeters: number }>({
+    score: 0,
+    altitudeMeters: 0,
   });
-  const [isProfileConfirmed, setIsProfileConfirmed] = useState<boolean>(false);
-  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
 
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
   const [isLeaderboardLoading, setIsLeaderboardLoading] = useState<boolean>(true);
@@ -40,7 +46,7 @@ export default function App() {
     'saving' | 'saved' | 'new_best' | 'error' | null
   >(null);
 
-  // Listen to Firebase Auth state and load player's saved private profile
+  // Listen to Firebase Auth state and load player's saved private profile if available
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
@@ -50,7 +56,12 @@ export default function App() {
         try {
           const saved = await fetchPlayerProfile(user.uid);
           if (saved) {
-            setPlayerProfile(saved);
+            setPlayerProfile((prev) => ({
+              email: saved.email,
+              name: saved.name,
+              username: prev.username || saved.username,
+              acceptedTerms: saved.acceptedTerms,
+            }));
           } else {
             setPlayerProfile((prev) => ({
               email: prev.email || user.email || '',
@@ -99,44 +110,76 @@ export default function App() {
     return () => unsubscribe();
   }, [isAuthReady, currentUser]);
 
-  const handleSubmitProfile = useCallback(
+  const handleSubmitUsername = useCallback((username: string) => {
+    localStorage.setItem(USERNAME_STORAGE_KEY, username);
+    setPlayerProfile((prev) => ({ ...prev, username }));
+    setHasUsername(true);
+  }, []);
+
+  const handleSubmitSweepstakes = useCallback(
     async (profile: PlayerProfile) => {
-      setIsSavingProfile(true);
-      setProfileError(null);
+      setIsSavingSweepstakes(true);
+      setSweepstakesError(null);
       try {
         let user = currentUser;
         if (!user) {
           user = await signInWithGoogle();
         }
         const saved = await savePlayerProfile(user.uid, profile);
+        localStorage.setItem(USERNAME_STORAGE_KEY, saved.username);
         setPlayerProfile(saved);
-        setIsProfileConfirmed(true);
+
+        // If player already achieved a score before signing up, submit it to leaderboard now
+        if (bestLocalRun.score > 0) {
+          const result = await submitLeaderboardScore(
+            user.uid,
+            saved.username,
+            bestLocalRun.score,
+            bestLocalRun.altitudeMeters
+          );
+          setLeaderboardSyncStatus(result.isNewPersonalBest ? 'new_best' : 'saved');
+        }
       } catch (error) {
         const message =
           error instanceof Error
             ? error.message
             : 'Anmeldung oder Speichern fehlgeschlagen.';
-        setProfileError(message);
+        setSweepstakesError(message);
+        throw error;
       } finally {
-        setIsSavingProfile(false);
+        setIsSavingSweepstakes(false);
       }
     },
-    [currentUser]
+    [currentUser, bestLocalRun]
   );
 
-  const handleSignOut = useCallback(async () => {
-    await signOut(auth);
-    setIsProfileConfirmed(false);
-    setPlayerProfile({ email: '', name: '', username: '', acceptedTerms: false });
-    setLeaderboardEntries([]);
-  }, []);
+  const handleSignInFromLeaderboard = useCallback(async () => {
+    try {
+      const user = await signInWithGoogle();
+      if (playerProfile.username && bestLocalRun.score > 0) {
+        await submitLeaderboardScore(
+          user.uid,
+          playerProfile.username,
+          bestLocalRun.score,
+          bestLocalRun.altitudeMeters
+        );
+      }
+    } catch {
+      // Ignore canceled Google sign-in popup
+    }
+  }, [playerProfile.username, bestLocalRun]);
 
   const handleRoundComplete = useCallback(
     async (score: number, altitudeMeters: number) => {
+      if (score > bestLocalRun.score) {
+        setBestLocalRun({ score, altitudeMeters });
+      }
+
       if (!currentUser || !playerProfile.username || score <= 0) {
         setLeaderboardSyncStatus(null);
         return;
       }
+
       setLeaderboardSyncStatus('saving');
       try {
         const result = await submitLeaderboardScore(
@@ -150,7 +193,14 @@ export default function App() {
         setLeaderboardSyncStatus('error');
       }
     },
-    [currentUser, playerProfile.username]
+    [currentUser, playerProfile.username, bestLocalRun.score]
+  );
+
+  const isSweepstakesRegistered = Boolean(
+    currentUser &&
+      playerProfile.acceptedTerms &&
+      playerProfile.email &&
+      playerProfile.name
   );
 
   return (
@@ -159,14 +209,15 @@ export default function App() {
         <div className="w-full max-w-[480px] flex justify-center shrink-0">
           <GameCanvas
             playerProfile={playerProfile}
-            isProfileConfirmed={isProfileConfirmed && playerProfile.acceptedTerms}
+            hasUsername={hasUsername}
+            isSweepstakesRegistered={isSweepstakesRegistered}
             isSignedIn={Boolean(currentUser)}
-            isSavingProfile={isSavingProfile}
-            profileError={profileError}
+            isSavingSweepstakes={isSavingSweepstakes}
+            sweepstakesError={sweepstakesError}
             leaderboardSyncStatus={leaderboardSyncStatus}
-            onSubmitProfile={handleSubmitProfile}
-            onEditProfile={() => setIsProfileConfirmed(false)}
-            onSignOut={handleSignOut}
+            onSubmitUsername={handleSubmitUsername}
+            onEditUsername={() => setHasUsername(false)}
+            onSubmitSweepstakes={handleSubmitSweepstakes}
             onRoundComplete={handleRoundComplete}
           />
         </div>
@@ -177,6 +228,7 @@ export default function App() {
           isAuthReady={isAuthReady}
           isLoading={isLeaderboardLoading}
           error={leaderboardError}
+          onSignIn={handleSignInFromLeaderboard}
         />
       </main>
     </div>

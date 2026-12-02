@@ -11,33 +11,35 @@ import { StartModal } from './StartModal';
 import { GameOverModal } from './GameOverModal';
 import { CosmeticsModal } from './CosmeticsModal';
 import { InstructionsModal } from './InstructionsModal';
-import { PlayerRegistrationModal } from './PlayerRegistrationModal';
-import { soundManager } from '../utils/audio';
+import { UsernameEntryModal } from './UsernameEntryModal';
+import { SweepstakesModal } from './SweepstakesModal';
 import { ChevronLeft, ChevronRight, Crosshair, Maximize2, Minimize2 } from 'lucide-react';
 
 interface GameCanvasProps {
   playerProfile: PlayerProfile;
-  isProfileConfirmed: boolean;
+  hasUsername: boolean;
+  isSweepstakesRegistered: boolean;
   isSignedIn: boolean;
-  isSavingProfile: boolean;
-  profileError: string | null;
+  isSavingSweepstakes: boolean;
+  sweepstakesError: string | null;
   leaderboardSyncStatus: 'saving' | 'saved' | 'new_best' | 'error' | null;
-  onSubmitProfile: (profile: PlayerProfile) => Promise<void>;
-  onEditProfile: () => void;
-  onSignOut: () => Promise<void>;
+  onSubmitUsername: (username: string) => void;
+  onEditUsername: () => void;
+  onSubmitSweepstakes: (profile: PlayerProfile) => Promise<void>;
   onRoundComplete: (score: number, altitudeMeters: number) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   playerProfile,
-  isProfileConfirmed,
+  hasUsername,
+  isSweepstakesRegistered,
   isSignedIn,
-  isSavingProfile,
-  profileError,
+  isSavingSweepstakes,
+  sweepstakesError,
   leaderboardSyncStatus,
-  onSubmitProfile,
-  onEditProfile,
-  onSignOut,
+  onSubmitUsername,
+  onEditUsername,
+  onSubmitSweepstakes,
   onRoundComplete,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,8 +47,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const engineRef = useRef<GameEngine | null>(null);
   const onRoundCompleteRef = useRef(onRoundComplete);
   onRoundCompleteRef.current = onRoundComplete;
-  const isProfileConfirmedRef = useRef(isProfileConfirmed);
-  isProfileConfirmedRef.current = isProfileConfirmed;
+  const hasUsernameRef = useRef(hasUsername);
+  hasUsernameRef.current = hasUsername;
 
   // React states
   const [gameState, setGameState] = useState<GameState>('MENU');
@@ -57,19 +59,21 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     monstersDefeated: 0,
     platformsBounced: 0,
     maxCombo: 0,
+    elapsedSeconds: 0,
   });
 
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [isMuted, setIsMuted] = useState<boolean>(soundManager.getMuted());
-  const [isMusicMuted, setIsMusicMuted] = useState<boolean>(soundManager.getMusicMuted());
   const [hasShield, setHasShield] = useState<boolean>(false);
   const [hasJetpack, setHasJetpack] = useState<boolean>(false);
 
   // Modals
   const [showShop, setShowShop] = useState<boolean>(false);
   const [showInstructions, setShowInstructions] = useState<boolean>(false);
+  const [showSweepstakes, setShowSweepstakes] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isNewHighScore, setIsNewHighScore] = useState<boolean>(false);
+  const showSweepstakesRef = useRef(showSweepstakes);
+  showSweepstakesRef.current = showSweepstakes;
 
   // Initialize GameEngine
   useEffect(() => {
@@ -105,7 +109,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     return () => {
       engine.destroy();
-      soundManager.stopMusic();
     };
   }, []);
 
@@ -113,7 +116,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
-        !isProfileConfirmedRef.current ||
+        !hasUsernameRef.current ||
+        showSweepstakesRef.current ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
@@ -195,18 +199,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   // Actions
   const handleStartOrRestart = () => {
     const engine = engineRef.current;
-    if (!engine || !isProfileConfirmedRef.current) return;
+    if (!engine || !hasUsernameRef.current) return;
 
     setShowShop(false);
     setShowInstructions(false);
+    setShowSweepstakes(false);
     setIsNewHighScore(false);
     engine.startGame();
     setGameState('PLAYING');
     setIsPaused(false);
-
-    if (!isMusicMuted) {
-      soundManager.startMusic();
-    }
   };
 
   const handleTogglePause = () => {
@@ -217,18 +218,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     setIsPaused(engine.state === 'PAUSED');
   };
 
-  const handleToggleMute = () => {
-    const nextMuted = !isMuted;
-    soundManager.setMuted(nextMuted);
-    setIsMuted(nextMuted);
-  };
-
-  const handleToggleMusic = () => {
-    const nextMusicMuted = !isMusicMuted;
-    soundManager.setMusicMuted(nextMusicMuted);
-    setIsMusicMuted(nextMusicMuted);
-  };
-
   const handleUpdateCosmetics = (cosmetics: {
     rudolphHorn: boolean;
     candyTrail: boolean;
@@ -236,6 +225,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   }) => {
     if (engineRef.current) {
       engineRef.current.setEquippedCosmetics(cosmetics);
+    }
+  };
+
+  const handleSweepstakesSubmit = async (profile: PlayerProfile) => {
+    try {
+      await onSubmitSweepstakes(profile);
+      setShowSweepstakes(false);
+    } catch {
+      // Error message is displayed inside SweepstakesModal via sweepstakesError prop
     }
   };
 
@@ -272,13 +270,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         <HUD
           stats={stats}
           isPaused={isPaused}
-          isMuted={isMuted}
-          isMusicMuted={isMusicMuted}
           hasShield={hasShield}
           hasJetpack={hasJetpack}
           onTogglePause={handleTogglePause}
-          onToggleMute={handleToggleMute}
-          onToggleMusic={handleToggleMusic}
         />
       )}
 
@@ -328,27 +322,25 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
       </button>
 
-      {/* Initial Player Registration Modal (E-Mail, Name, Username) */}
-      {!isProfileConfirmed && gameState === 'MENU' && (
-        <PlayerRegistrationModal
-          initialProfile={playerProfile}
-          isSignedIn={isSignedIn}
-          isSaving={isSavingProfile}
-          errorMessage={profileError}
-          onSubmit={onSubmitProfile}
-          onSignOut={isSignedIn ? onSignOut : undefined}
+      {/* Initial Username-Only Prompt */}
+      {!hasUsername && gameState === 'MENU' && (
+        <UsernameEntryModal
+          initialUsername={playerProfile.username}
+          onSubmit={onSubmitUsername}
         />
       )}
 
       {/* Start Menu Modal */}
-      {isProfileConfirmed && gameState === 'MENU' && (
+      {hasUsername && gameState === 'MENU' && (
         <StartModal
           highScore={stats.highScore}
           username={playerProfile.username}
+          isSweepstakesRegistered={isSweepstakesRegistered}
           onStartGame={handleStartOrRestart}
           onOpenShop={() => setShowShop(true)}
           onOpenInstructions={() => setShowInstructions(true)}
-          onEditProfile={onEditProfile}
+          onEditUsername={onEditUsername}
+          onOpenSweepstakes={() => setShowSweepstakes(true)}
         />
       )}
 
@@ -358,10 +350,25 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           stats={stats}
           isNewHighScore={isNewHighScore}
           username={playerProfile.username}
+          isSweepstakesRegistered={isSweepstakesRegistered}
           leaderboardSyncStatus={leaderboardSyncStatus}
           onRestart={handleStartOrRestart}
           onBackToMenu={() => setGameState('MENU')}
           onOpenShop={() => setShowShop(true)}
+          onOpenSweepstakes={() => setShowSweepstakes(true)}
+        />
+      )}
+
+      {/* Voluntary Sweepstakes Registration Modal */}
+      {showSweepstakes && (
+        <SweepstakesModal
+          initialProfile={playerProfile}
+          bestScore={Math.max(stats.score, stats.highScore)}
+          isSignedIn={isSignedIn}
+          isSaving={isSavingSweepstakes}
+          errorMessage={sweepstakesError}
+          onSubmit={handleSweepstakesSubmit}
+          onClose={() => setShowSweepstakes(false)}
         />
       )}
 

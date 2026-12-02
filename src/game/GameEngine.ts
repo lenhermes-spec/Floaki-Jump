@@ -22,7 +22,6 @@ import {
   Particle,
   GameStats,
 } from '../types/game';
-import { soundManager } from '../utils/audio';
 
 interface ActiveCosmetics {
   rudolphHorn: boolean;
@@ -51,7 +50,9 @@ export class GameEngine {
     monstersDefeated: 0,
     platformsBounced: 0,
     maxCombo: 0,
+    elapsedSeconds: 0,
   };
+  private elapsedMs: number = 0;
 
   // Player Physics
   public player = {
@@ -215,6 +216,8 @@ export class GameEngine {
     this.stats.monstersDefeated = 0;
     this.stats.platformsBounced = 0;
     this.stats.maxCombo = 0;
+    this.stats.elapsedSeconds = 0;
+    this.elapsedMs = 0;
 
     // Create starting safety platform directly under player
     this.platforms.push({
@@ -239,8 +242,6 @@ export class GameEngine {
   public startGame() {
     this.resetGame();
     this.state = 'PLAYING';
-    soundManager.enableAudio();
-    soundManager.playJump();
     this.lastTime = performance.now();
     if (!this.animationFrameId) {
       this.loop(this.lastTime);
@@ -259,7 +260,6 @@ export class GameEngine {
   public restartGame() {
     this.resetGame();
     this.state = 'PLAYING';
-    soundManager.playJump();
     this.lastTime = performance.now();
   }
 
@@ -287,7 +287,6 @@ export class GameEngine {
   private shootLaser() {
     if (this.player.hasJetpack) return;
     this.canShoot = false;
-    soundManager.playLaser();
 
     // Spawn laser bolt from horn (tip of Floaki)
     const hornX = this.player.facingRight
@@ -502,6 +501,8 @@ export class GameEngine {
   // --- UPDATE PHYSICS & ENTITIES ---
   private update(dt: number) {
     const now = performance.now();
+    this.elapsedMs += dt;
+    this.stats.elapsedSeconds = Math.floor(this.elapsedMs / 1000);
 
     // 1. JETPACK HANDLING
     if (this.player.hasJetpack) {
@@ -510,7 +511,6 @@ export class GameEngine {
         this.player.vy = PHYSICS.JUMP_FORCE * 0.8;
       } else {
         this.player.vy = PHYSICS.JETPACK_SPEED;
-        soundManager.playJetpackPulse();
 
         // Emit jetpack candy-cane rocket sparks & smoke
         const exhaustX = this.player.x + UNICORN_SIZE.WIDTH / 2;
@@ -723,7 +723,6 @@ export class GameEngine {
             p.pieceRightX = 0;
             p.pieceAngle = 0;
             p.breakProgress = 0.05;
-            soundManager.playShatter();
 
             // Emit digital fracture particles
             for (let s = 0; s < 18; s++) {
@@ -745,10 +744,8 @@ export class GameEngine {
             if (this.player.springBootsRemaining > 0) {
               this.player.vy = PHYSICS.SPRING_FORCE;
               this.player.springBootsRemaining--;
-              soundManager.playSpring();
             } else {
               this.player.vy = PHYSICS.JUMP_FORCE;
-              soundManager.playJump();
             }
 
             this.stats.platformsBounced++;
@@ -773,13 +770,10 @@ export class GameEngine {
             if (this.player.springBootsRemaining > 0) {
               this.player.vy = PHYSICS.SPRING_FORCE;
               this.player.springBootsRemaining--;
-              soundManager.playSpring();
             } else if (p.type === 'BOOST') {
               this.player.vy = PHYSICS.SPRING_FORCE;
-              soundManager.playSpring();
             } else {
               this.player.vy = PHYSICS.JUMP_FORCE;
-              soundManager.playJump();
             }
 
             this.stats.platformsBounced++;
@@ -874,12 +868,10 @@ export class GameEngine {
             this.player.vy = PHYSICS.SPRING_FORCE;
             this.stats.monstersDefeated++;
             this.stats.score += 750;
-            soundManager.playMonsterPop();
             this.createTechMonsterDefeatParticles(m);
           } else if (this.player.hasShield) {
             this.player.hasShield = false;
             m.alive = false;
-            soundManager.playMonsterPop();
             this.createTechMonsterDefeatParticles(m);
           } else if (!this.player.hasJetpack) {
             this.triggerGameOver();
@@ -920,7 +912,6 @@ export class GameEngine {
           laser.life = 0;
           this.stats.monstersDefeated++;
           this.stats.score += 750;
-          soundManager.playMonsterPop();
           this.createTechMonsterDefeatParticles(m);
           break;
         }
@@ -971,28 +962,24 @@ export class GameEngine {
     item.collected = true;
 
     if (item.type === 'SPRING') {
-      soundManager.playSpring();
       this.player.vy = PHYSICS.SPRING_FORCE;
       this.stats.platformsBounced++;
       return true;
     }
 
     if (item.type === 'TRAMPOLINE') {
-      soundManager.playTrampoline();
       this.player.vy = PHYSICS.TRAMPOLINE_FORCE;
       this.stats.platformsBounced++;
       return true;
     }
 
     if (item.type === 'JETPACK') {
-      soundManager.playCollectGift();
       this.player.hasJetpack = true;
       this.player.jetpackEndTime = performance.now() + PHYSICS.JETPACK_DURATION;
       return true;
     }
 
     if (item.type === 'SHIELD') {
-      soundManager.playCollectGift();
       this.player.hasShield = true;
       return false;
     }
@@ -1040,7 +1027,6 @@ export class GameEngine {
 
   private triggerGameOver() {
     this.state = 'GAME_OVER';
-    soundManager.playGameOver();
     if (this.onGameOver) {
       this.onGameOver({ ...this.stats });
     }

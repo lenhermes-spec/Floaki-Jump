@@ -3,24 +3,37 @@
  */
 
 import React from 'react';
-import { Play, Sparkles, Palette, HelpCircle, Trophy, Crosshair, UserCheck } from 'lucide-react';
+import {
+  Play,
+  Sparkles,
+  Palette,
+  HelpCircle,
+  Trophy,
+  Crosshair,
+  UserCheck,
+  Gift,
+} from 'lucide-react';
 
 interface StartModalProps {
   highScore: number;
   username: string;
+  isSweepstakesRegistered: boolean;
   onStartGame: () => void;
   onOpenShop: () => void;
   onOpenInstructions: () => void;
-  onEditProfile: () => void;
+  onEditUsername: () => void;
+  onOpenSweepstakes: () => void;
 }
 
 export const StartModal: React.FC<StartModalProps> = ({
   highScore,
   username,
+  isSweepstakesRegistered,
   onStartGame,
   onOpenShop,
   onOpenInstructions,
-  onEditProfile,
+  onEditUsername,
+  onOpenSweepstakes,
 }) => {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
@@ -43,10 +56,10 @@ export const StartModal: React.FC<StartModalProps> = ({
           <span aria-hidden="true" className="text-slate-600">·</span>
           <button
             type="button"
-            onClick={onEditProfile}
+            onClick={onEditUsername}
             className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 cursor-pointer"
           >
-            Daten ändern
+            Username ändern
           </button>
         </div>
 
@@ -101,8 +114,24 @@ export const StartModal: React.FC<StartModalProps> = ({
           </button>
         </div>
 
+        {!isSweepstakesRegistered ? (
+          <button
+            type="button"
+            onClick={onOpenSweepstakes}
+            className="mt-3 text-xs text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 py-1 transition-colors cursor-pointer"
+          >
+            <Gift className="w-3.5 h-3.5" />
+            <span>Freiwillig für Gewinnspiel anmelden</span>
+          </button>
+        ) : (
+          <span className="mt-3 text-xs text-emerald-400/90 inline-flex items-center gap-1.5 py-1">
+            <Gift className="w-3.5 h-3.5" />
+            <span>Für das Gewinnspiel angemeldet</span>
+          </span>
+        )}
+
         {/* Controls Info Footer */}
-        <p className="text-[11px] text-slate-400 mt-4">
+        <p className="text-[11px] text-slate-400 mt-3">
           Steuerung: <span className="text-slate-300 font-medium">← →</span> oder <span className="text-slate-300 font-medium">A/D</span> zum Bewegen · <span className="text-slate-300 font-medium">Leertaste / Klick</span> für Horn-Laser
         </p>
       </div>
