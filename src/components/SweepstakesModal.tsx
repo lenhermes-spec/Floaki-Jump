@@ -54,6 +54,16 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
     initialProfile.acceptedTerms,
   ]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const candidate: PlayerProfile = {
@@ -74,7 +84,14 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
   const displayError = localError || errorMessage;
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+      className="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md"
+    >
       <div className="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-amber-400/35 rounded-2xl shadow-2xl shadow-amber-950/30 flex flex-col">
         {/* Festive Top Header */}
         <div className="relative px-5 pt-5 pb-4 bg-gradient-to-br from-amber-500/20 via-emerald-500/15 to-slate-900 border-b border-slate-800/80">
@@ -84,12 +101,12 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Schließen"
-            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
+            className="absolute top-3 right-3 z-20 w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="relative flex flex-col items-center text-center pt-1">
+          <div className="relative z-10 flex flex-col items-center text-center pt-1">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/25 to-emerald-500/20 border border-amber-300/45 flex items-center justify-center shadow-lg shadow-amber-500/15 mb-3">
               <Gift className="w-6 h-6 text-amber-300" />
             </div>
@@ -97,6 +114,9 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
             <h2 className="text-xl font-black text-white tracking-tight text-balance">
               Floaki Jump Gewinnspiel
             </h2>
+            <p className="text-xs font-semibold text-amber-300 mt-1.5 max-w-sm leading-relaxed">
+              Sichere dir die Chance auf attraktive Gewinne wie FLOAK Powerbanks, Caps und exklusive Audit-Gutscheine
+            </p>
             <p className="text-xs text-slate-300 mt-1 max-w-xs leading-relaxed">
               Melde dich freiwillig an und sichere dir deine Gewinnchance. Dein Score bleibt erhalten und lässt sich jederzeit verbessern.
             </p>

@@ -10,7 +10,6 @@ import {
   ArrowUp,
   ArrowRight,
   Home,
-  Palette,
   Zap,
   Check,
   Gift,
@@ -26,7 +25,6 @@ interface GameOverModalProps {
   leaderboardSyncStatus: 'saving' | 'saved' | 'new_best' | 'error' | null;
   onRestart: () => void;
   onBackToMenu: () => void;
-  onOpenShop: () => void;
   onOpenSweepstakes: () => void;
 }
 
@@ -38,7 +36,6 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   leaderboardSyncStatus,
   onRestart,
   onBackToMenu,
-  onOpenShop,
   onOpenSweepstakes,
 }) => {
   const formatElapsedTime = (totalSeconds: number) => {
@@ -183,28 +180,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         {/* Action Buttons */}
         <button
           onClick={onRestart}
-          className="w-full py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold rounded-xl shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 text-base transition-all transform active:scale-98 cursor-pointer"
+          className="w-full py-3 px-6 bg-slate-800/80 hover:bg-slate-800 text-emerald-400 hover:text-emerald-300 font-semibold rounded-xl border border-slate-700/70 flex items-center justify-center gap-2 text-sm transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-5 h-5" />
+          <RotateCcw className="w-4 h-4 text-emerald-400" />
           <span>Nochmal spielen</span>
         </button>
 
-        <div className="grid grid-cols-2 gap-3 w-full mt-2.5">
-          <button
-            onClick={onOpenShop}
-            className="py-2.5 px-3 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Palette className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Zubehör</span>
-          </button>
-          <button
-            onClick={onBackToMenu}
-            className="py-2.5 px-3 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Home className="w-3.5 h-3.5 text-slate-400" />
-            <span>Hauptmenü</span>
-          </button>
-        </div>
+        <button
+          onClick={onBackToMenu}
+          className="w-full mt-2.5 py-2.5 px-4 bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl border border-slate-700/60 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Home className="w-3.5 h-3.5 text-slate-400" />
+          <span>Hauptmenü</span>
+        </button>
       </div>
     </div>
   );

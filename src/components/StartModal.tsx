@@ -6,7 +6,6 @@ import React from 'react';
 import {
   Play,
   Sparkles,
-  Palette,
   HelpCircle,
   Trophy,
   Crosshair,
@@ -19,7 +18,6 @@ interface StartModalProps {
   username: string;
   isSweepstakesRegistered: boolean;
   onStartGame: () => void;
-  onOpenShop: () => void;
   onOpenInstructions: () => void;
   onOpenSweepstakes: () => void;
 }
@@ -29,7 +27,6 @@ export const StartModal: React.FC<StartModalProps> = ({
   username,
   isSweepstakesRegistered,
   onStartGame,
-  onOpenShop,
   onOpenInstructions,
   onOpenSweepstakes,
 }) => {
@@ -88,23 +85,14 @@ export const StartModal: React.FC<StartModalProps> = ({
           <span>Spiel starten</span>
         </button>
 
-        {/* Secondary Buttons */}
-        <div className="grid grid-cols-2 gap-3 w-full mt-3">
-          <button
-            onClick={onOpenShop}
-            className="py-2.5 px-3 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Palette className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Floaki Zubehör</span>
-          </button>
-          <button
-            onClick={onOpenInstructions}
-            className="py-2.5 px-3 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Anleitung</span>
-          </button>
-        </div>
+        {/* Secondary Button: Full-Width Anleitung */}
+        <button
+          onClick={onOpenInstructions}
+          className="w-full mt-3 py-2.5 px-4 bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Anleitung</span>
+        </button>
 
         {!isSweepstakesRegistered ? (
           <button

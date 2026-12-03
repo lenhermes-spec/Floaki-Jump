@@ -9,7 +9,6 @@ import { GameState, GameStats, PlayerProfile } from '../types/game';
 import { HUD } from './HUD';
 import { StartModal } from './StartModal';
 import { GameOverModal } from './GameOverModal';
-import { CosmeticsModal } from './CosmeticsModal';
 import { InstructionsModal } from './InstructionsModal';
 import { SweepstakesModal } from './SweepstakesModal';
 import { ChevronLeft, ChevronRight, Crosshair, Maximize2, Minimize2 } from 'lucide-react';
@@ -58,7 +57,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [hasJetpack, setHasJetpack] = useState<boolean>(false);
 
   // Modals
-  const [showShop, setShowShop] = useState<boolean>(false);
   const [showInstructions, setShowInstructions] = useState<boolean>(false);
   const [showSweepstakes, setShowSweepstakes] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -191,7 +189,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const engine = engineRef.current;
     if (!engine) return;
 
-    setShowShop(false);
     setShowInstructions(false);
     setShowSweepstakes(false);
     setIsNewHighScore(false);
@@ -206,16 +203,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     engine.pauseGame();
     setIsPaused(engine.state === 'PAUSED');
-  };
-
-  const handleUpdateCosmetics = (cosmetics: {
-    rudolphHorn: boolean;
-    candyTrail: boolean;
-    auroraAura: boolean;
-  }) => {
-    if (engineRef.current) {
-      engineRef.current.setEquippedCosmetics(cosmetics);
-    }
   };
 
   const handleSweepstakesSubmit = async (profile: PlayerProfile) => {
@@ -319,7 +306,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           username={playerProfile.username}
           isSweepstakesRegistered={isSweepstakesRegistered}
           onStartGame={handleStartOrRestart}
-          onOpenShop={() => setShowShop(true)}
           onOpenInstructions={() => setShowInstructions(true)}
           onOpenSweepstakes={() => setShowSweepstakes(true)}
         />
@@ -335,7 +321,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           leaderboardSyncStatus={leaderboardSyncStatus}
           onRestart={handleStartOrRestart}
           onBackToMenu={() => setGameState('MENU')}
-          onOpenShop={() => setShowShop(true)}
           onOpenSweepstakes={() => setShowSweepstakes(true)}
         />
       )}
@@ -350,20 +335,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           errorMessage={sweepstakesError}
           onSubmit={handleSweepstakesSubmit}
           onClose={() => setShowSweepstakes(false)}
-        />
-      )}
-
-      {/* Cosmetics & Accessories Shop */}
-      {showShop && (
-        <CosmeticsModal
-          highScore={stats.highScore}
-          activeCosmetics={engineRef.current?.activeCosmetics || {
-            rudolphHorn: false,
-            candyTrail: false,
-            auroraAura: false,
-          }}
-          onUpdateCosmetics={handleUpdateCosmetics}
-          onClose={() => setShowShop(false)}
         />
       )}
 
