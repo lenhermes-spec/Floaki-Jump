@@ -24,7 +24,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   onSignIn,
 }) => {
   const sortedEntries = [...entries]
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.altitudeMeters - a.altitudeMeters || b.score - a.score)
     .slice(0, 10);
 
   return (
@@ -76,8 +76,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
               <tr className="text-[11px] font-semibold text-slate-400 border-b border-slate-800/80">
                 <th className="py-2 pr-2 w-10">Rang</th>
                 <th className="py-2 pr-2">Username</th>
-                <th className="py-2 pr-3 text-right">Höhe</th>
-                <th className="py-2 text-right">Punkte</th>
+                <th className="py-2 text-right">Höhe</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-sm">
@@ -101,18 +100,15 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
                     <td className={`py-2.5 pr-2 font-mono tabular-nums text-xs ${rankColor}`}>
                       {rank}.
                     </td>
-                    <td className="py-2.5 pr-2 max-w-[130px] truncate font-medium text-slate-100">
+                    <td className="py-2.5 pr-2 max-w-[160px] truncate font-medium text-slate-100">
                       {entry.username}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-xs text-slate-400">
-                      {entry.altitudeMeters.toLocaleString()} m
                     </td>
                     <td
                       className={`py-2.5 text-right font-mono tabular-nums font-bold ${
                         isCurrentPlayer ? 'text-emerald-400' : 'text-white'
                       }`}
                     >
-                      {entry.score.toLocaleString()}
+                      {entry.altitudeMeters.toLocaleString()} m
                     </td>
                   </tr>
                 );

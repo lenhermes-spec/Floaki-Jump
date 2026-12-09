@@ -305,7 +305,7 @@ export async function submitLeaderboardScore(
   const safeScore = Math.max(0, Math.min(PROFILE_LIMITS.SCORE_MAX, Math.round(score)));
   const safeAltitude = Math.max(0, Math.min(PROFILE_LIMITS.ALTITUDE_MAX, Math.round(altitudeMeters)));
 
-  if (!cleanUsername || safeScore <= 0) {
+  if (!cleanUsername || (safeScore <= 0 && safeAltitude <= 0)) {
     return { isNewPersonalBest: false };
   }
 
@@ -324,21 +324,23 @@ export async function submitLeaderboardScore(
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      return { isNewPersonalBest: true };
+      return { isNewPersonalBest: safeAltitude > 0 };
     }
 
     const existingData = existingSnap.data();
     const prevScore = typeof existingData.score === 'number' ? existingData.score : 0;
     const prevAlt = typeof existingData.altitudeMeters === 'number' ? existingData.altitudeMeters : 0;
+    const nextScore = Math.max(safeScore, prevScore);
+    const nextAlt = Math.max(safeAltitude, prevAlt);
 
-    if (safeScore > prevScore) {
+    if (nextAlt > prevAlt || nextScore > prevScore) {
       await updateDoc(ref, {
         username: cleanUsername,
-        score: safeScore,
-        altitudeMeters: Math.max(safeAltitude, prevAlt),
+        score: nextScore,
+        altitudeMeters: nextAlt,
         updatedAt: serverTimestamp(),
       });
-      return { isNewPersonalBest: true };
+      return { isNewPersonalBest: nextAlt > prevAlt };
     }
 
     if (existingData.username !== cleanUsername) {
@@ -379,7 +381,7 @@ export function subscribeLeaderboard(
             altitudeMeters: typeof data.altitudeMeters === 'number' ? data.altitudeMeters : 0,
           };
         })
-        .sort((a, b) => b.score - a.score)
+        .sort((a, b) => b.altitudeMeters - a.altitudeMeters || b.score - a.score)
         .slice(0, 25);
       onData(entries);
     },

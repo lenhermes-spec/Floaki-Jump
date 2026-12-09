@@ -69,14 +69,14 @@ export const InstructionsModal: React.FC<InstructionsModalProps> = ({ onClose })
               <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded-lg border border-cyan-500/30">
                 <div className="w-8 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4] shrink-0" />
                 <div>
-                  <span className="font-bold text-cyan-300">Laser-Eis (Beweglich):</span> Gleitet horizontal (erscheint sanft ab 3.000 Pkt).
+                  <span className="font-bold text-cyan-300">Laser-Eis (Beweglich):</span> Gleitet horizontal (erscheint sanft ab 300 m).
                 </div>
               </div>
 
               <div className="flex items-center gap-2 bg-slate-950/60 p-2 rounded-lg border border-rose-500/30">
                 <div className="w-8 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] shrink-0" />
                 <div>
-                  <span className="font-bold text-rose-300">Glitch-Kristall (Zerbrechlich):</span> Erscheint ab 6.000 Pkt. <strong>Gibt genau 1 Sprung</strong> und zerbricht danach sofort – kein zweiter Sprung möglich!
+                  <span className="font-bold text-rose-300">Glitch-Kristall (Zerbrechlich):</span> Erscheint ab 600 m. <strong>Gibt genau 1 Sprung</strong> und zerbricht danach sofort – kein zweiter Sprung möglich!
                 </div>
               </div>
             </div>
@@ -85,13 +85,13 @@ export const InstructionsModal: React.FC<InstructionsModalProps> = ({ onClose })
           {/* Tech-Monster */}
           <div>
             <h4 className="font-bold text-white uppercase text-[11px] tracking-wider text-rose-400 mb-1.5">
-              Tech-Monster (ab 10.000 Punkten)
+              Tech-Monster (ab 1.000 m)
             </h4>
             <div className="space-y-2">
               <div className="flex items-start gap-2 bg-slate-950/60 p-2 rounded-lg border border-amber-500/30">
                 <span className="text-base shrink-0 mt-0.5">🍪</span>
                 <div>
-                  <strong className="text-amber-300">Digital Cookie:</strong> Fliegender Cyber-Keks mit Platinenbahnen. Schieße ihn mit dem Laser ab oder springe auf seinen Kopf (+750 Pkt)!
+                  <strong className="text-amber-300">Digital Cookie:</strong> Fliegender Cyber-Keks mit Platinenbahnen. Schieße ihn mit dem Laser ab oder springe auf seinen Kopf!
                 </div>
               </div>
 

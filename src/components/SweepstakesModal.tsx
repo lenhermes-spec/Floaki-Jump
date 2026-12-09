@@ -21,7 +21,7 @@ import { PROFILE_LIMITS, validateProfileInput } from '../firebase';
 
 interface SweepstakesModalProps {
   initialProfile: PlayerProfile;
-  bestScore?: number;
+  bestAltitudeMeters?: number;
   isSignedIn: boolean;
   isSaving: boolean;
   errorMessage: string | null;
@@ -31,7 +31,7 @@ interface SweepstakesModalProps {
 
 export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
   initialProfile,
-  bestScore = 0,
+  bestAltitudeMeters = 0,
   isSignedIn,
   isSaving,
   errorMessage,
@@ -121,12 +121,12 @@ export const SweepstakesModal: React.FC<SweepstakesModalProps> = ({
               Melde dich freiwillig an und sichere dir deine Gewinnchance. Dein Score bleibt erhalten und lässt sich jederzeit verbessern.
             </p>
 
-            {bestScore > 0 && (
+            {bestAltitudeMeters > 0 && (
               <div className="mt-2.5 flex items-center gap-1.5 text-xs text-amber-300 font-medium">
                 <Trophy className="w-3.5 h-3.5 shrink-0" />
                 <span>Aktueller Bestwert:</span>
                 <span className="font-mono font-bold text-white tabular-nums">
-                  {bestScore.toLocaleString()} Punkte
+                  {bestAltitudeMeters.toLocaleString()} m
                 </span>
               </div>
             )}

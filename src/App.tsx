@@ -145,7 +145,7 @@ export default function App() {
         setPlayerProfile(saved);
 
         // If player already achieved a score before signing up, submit it to leaderboard now
-        if (bestLocalRun.score > 0) {
+        if (bestLocalRun.altitudeMeters > 0 || bestLocalRun.score > 0) {
           const result = await submitLeaderboardScore(
             user.uid,
             saved.username,
@@ -171,7 +171,7 @@ export default function App() {
   const handleSignInFromLeaderboard = useCallback(async () => {
     try {
       const user = await signInWithGoogle();
-      if (playerProfile.username && bestLocalRun.score > 0) {
+      if (playerProfile.username && (bestLocalRun.altitudeMeters > 0 || bestLocalRun.score > 0)) {
         await submitLeaderboardScore(
           user.uid,
           playerProfile.username,
@@ -186,11 +186,14 @@ export default function App() {
 
   const handleRoundComplete = useCallback(
     async (score: number, altitudeMeters: number) => {
-      if (score > bestLocalRun.score) {
+      const isBetterLocalRun =
+        altitudeMeters > bestLocalRun.altitudeMeters ||
+        (altitudeMeters === bestLocalRun.altitudeMeters && score > bestLocalRun.score);
+      if (isBetterLocalRun) {
         setBestLocalRun({ score, altitudeMeters });
       }
 
-      if (!currentUser || !playerProfile.username || score <= 0) {
+      if (!currentUser || !playerProfile.username || (score <= 0 && altitudeMeters <= 0)) {
         setLeaderboardSyncStatus(null);
         return;
       }
@@ -208,7 +211,7 @@ export default function App() {
         setLeaderboardSyncStatus('error');
       }
     },
-    [currentUser, playerProfile.username, bestLocalRun.score]
+    [currentUser, playerProfile.username, bestLocalRun.altitudeMeters, bestLocalRun.score]
   );
 
   const isSweepstakesRegistered = Boolean(

@@ -25,18 +25,15 @@ export const HUD: React.FC<HUDProps> = ({
     <div className="absolute top-0 left-0 right-0 p-4 pointer-events-none z-20 flex flex-col gap-2">
       {/* Top Bar Stats */}
       <div className="flex items-center justify-between text-slate-100">
-        {/* Score & Altitude */}
+        {/* Altitude in Meters */}
         <div className="flex items-center gap-3 bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-lg border border-emerald-500/30 pointer-events-auto shadow-lg shadow-emerald-950/20">
           <div className="flex flex-col">
             <span className="text-[10px] tracking-wider text-emerald-400 font-bold uppercase">
-              Höhe & Punkte
+              Höhe
             </span>
-            <div className="flex items-baseline gap-2 font-mono tabular-nums font-bold">
+            <div className="flex items-baseline font-mono tabular-nums font-bold">
               <span className="text-xl text-white drop-shadow-[0_0_8px_rgba(16,185,129,0.5)]">
-                {stats.score.toLocaleString()}
-              </span>
-              <span className="text-xs text-emerald-400">
-                {stats.altitudeMeters} m
+                {stats.altitudeMeters.toLocaleString()} m
               </span>
             </div>
           </div>

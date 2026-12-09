@@ -47,6 +47,7 @@ export class GameEngine {
     score: 0,
     highScore: 0,
     altitudeMeters: 0,
+    highAltitudeMeters: 0,
     monstersDefeated: 0,
     platformsBounced: 0,
     maxCombo: 0,
@@ -119,10 +120,14 @@ export class GameEngine {
     this.onStatsUpdate = onStatsUpdate;
     this.onGameOver = onGameOver;
 
-    // Load saved high score
+    // Load saved high score and highest altitude in meters
     const savedHighScore = localStorage.getItem('floaki_high_score');
     if (savedHighScore) {
       this.stats.highScore = parseInt(savedHighScore, 10) || 0;
+    }
+    const savedHighAltitude = localStorage.getItem('floaki_high_altitude_meters');
+    if (savedHighAltitude) {
+      this.stats.highAltitudeMeters = parseInt(savedHighAltitude, 10) || 0;
     }
 
     // Load active cosmetics
@@ -602,6 +607,13 @@ export class GameEngine {
       const currentAltitude = Math.floor(this.cameraY / 10);
       if (currentAltitude > this.stats.altitudeMeters) {
         this.stats.altitudeMeters = currentAltitude;
+        if (currentAltitude > this.stats.highAltitudeMeters) {
+          this.stats.highAltitudeMeters = currentAltitude;
+          localStorage.setItem(
+            'floaki_high_altitude_meters',
+            String(this.stats.highAltitudeMeters)
+          );
+        }
         this.stats.score = Math.floor(this.cameraY);
         if (this.stats.score > this.stats.highScore) {
           this.stats.highScore = this.stats.score;

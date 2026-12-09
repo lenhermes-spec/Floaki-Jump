@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 interface StartModalProps {
-  highScore: number;
+  highAltitudeMeters: number;
   username: string;
   isSweepstakesRegistered: boolean;
   onStartGame: () => void;
@@ -23,7 +23,7 @@ interface StartModalProps {
 }
 
 export const StartModal: React.FC<StartModalProps> = ({
-  highScore,
+  highAltitudeMeters,
   username,
   isSweepstakesRegistered,
   onStartGame,
@@ -67,12 +67,14 @@ export const StartModal: React.FC<StartModalProps> = ({
           <div className="flex items-center gap-1.5 font-mono">
             <Trophy className="w-3.5 h-3.5 text-amber-400" />
             <span>Rekord:</span>
-            <span className="font-bold text-white tabular-nums">{highScore.toLocaleString()}</span>
+            <span className="font-bold text-white tabular-nums">
+              {highAltitudeMeters.toLocaleString()} m
+            </span>
           </div>
           <span className="text-slate-600">·</span>
           <div className="flex items-center gap-1.5 font-mono text-cyan-300">
             <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Tech-Monster ab 10k</span>
+            <span>Tech-Monster ab 1.000 m</span>
           </div>
         </div>
 

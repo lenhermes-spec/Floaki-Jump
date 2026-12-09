@@ -106,6 +106,7 @@ export interface GameStats {
   score: number;
   highScore: number;
   altitudeMeters: number;
+  highAltitudeMeters: number;
   monstersDefeated: number;
   platformsBounced: number;
   maxCombo: number;

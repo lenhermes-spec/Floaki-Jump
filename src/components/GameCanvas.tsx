@@ -46,6 +46,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     score: 0,
     highScore: 0,
     altitudeMeters: 0,
+    highAltitudeMeters: 0,
     monstersDefeated: 0,
     platformsBounced: 0,
     maxCombo: 0,
@@ -88,7 +89,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       },
       (finalStats) => {
         setGameState('GAME_OVER');
-        setIsNewHighScore(finalStats.score > 0 && finalStats.score >= finalStats.highScore);
+        setIsNewHighScore(
+          finalStats.altitudeMeters > 0 &&
+            finalStats.altitudeMeters >= finalStats.highAltitudeMeters
+        );
         onRoundCompleteRef.current(finalStats.score, finalStats.altitudeMeters);
       }
     );
@@ -302,7 +306,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       {/* Start Menu Modal */}
       {gameState === 'MENU' && (
         <StartModal
-          highScore={stats.highScore}
+          highAltitudeMeters={stats.highAltitudeMeters}
           username={playerProfile.username}
           isSweepstakesRegistered={isSweepstakesRegistered}
           onStartGame={handleStartOrRestart}
@@ -329,7 +333,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       {showSweepstakes && (
         <SweepstakesModal
           initialProfile={playerProfile}
-          bestScore={Math.max(stats.score, stats.highScore)}
+          bestAltitudeMeters={Math.max(stats.altitudeMeters, stats.highAltitudeMeters)}
           isSignedIn={isSignedIn}
           isSaving={isSavingSweepstakes}
           errorMessage={sweepstakesError}

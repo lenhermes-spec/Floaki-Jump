@@ -7,7 +7,6 @@ import {
   RotateCcw,
   Trophy,
   Crosshair,
-  ArrowUp,
   ArrowRight,
   Home,
   Zap,
@@ -64,18 +63,18 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           Floaki ist gelandet!
         </h2>
 
-        {/* Score Focus */}
+        {/* Score Focus (Meters only) */}
         <div className="my-1.5 py-2.5 px-5 bg-slate-800/80 rounded-xl border border-slate-700/60 w-full">
           <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">
-            Erreichte Punkte
+            Erreichte Höhe
           </span>
           <div className="text-3xl sm:text-4xl font-mono font-black text-emerald-400 tabular-nums drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
-            {stats.score.toLocaleString()}
+            {stats.altitudeMeters.toLocaleString()} m
           </div>
         </div>
 
         {/* Live Leaderboard Sync Status */}
-        {stats.score > 0 && leaderboardSyncStatus && (
+        {(stats.altitudeMeters > 0 || stats.score > 0) && leaderboardSyncStatus && (
           <div className="w-full mb-2 text-xs flex items-center justify-center gap-1.5 text-slate-300">
             {leaderboardSyncStatus === 'saving' && (
               <span>Aktualisiere Bestenliste für {username}...</span>
@@ -99,21 +98,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         )}
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-2 w-full mb-3.5 text-left">
-          <div className="bg-slate-800/40 p-2 rounded-lg border border-slate-700/40 flex items-center gap-2">
-            <ArrowUp className="w-4 h-4 text-cyan-400 shrink-0" />
-            <div>
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Erreichte Höhe</div>
-              <div className="text-sm font-mono font-bold text-white tabular-nums">
-                {stats.altitudeMeters} m
-              </div>
-            </div>
-          </div>
-
+        <div className="grid grid-cols-3 gap-2 w-full mb-3.5 text-left">
           <div className="bg-slate-800/40 p-2 rounded-lg border border-slate-700/40 flex items-center gap-2">
             <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-            <div>
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Sprünge</div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-slate-400 uppercase font-bold truncate">Sprünge</div>
               <div className="text-sm font-mono font-bold text-amber-300 tabular-nums">
                 {stats.platformsBounced}
               </div>
@@ -122,8 +111,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
           <div className="bg-slate-800/40 p-2 rounded-lg border border-slate-700/40 flex items-center gap-2">
             <Crosshair className="w-4 h-4 text-rose-400 shrink-0" />
-            <div>
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Tech-Monster</div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-slate-400 uppercase font-bold truncate">Monster</div>
               <div className="text-sm font-mono font-bold text-white tabular-nums">
                 {stats.monstersDefeated}
               </div>
@@ -132,8 +121,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
           <div className="bg-slate-800/40 p-2 rounded-lg border border-slate-700/40 flex items-center gap-2">
             <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div>
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Spielzeit</div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-slate-400 uppercase font-bold truncate">Spielzeit</div>
               <div className="text-sm font-mono font-bold text-white tabular-nums">
                 {formatElapsedTime(stats.elapsedSeconds)}
               </div>
