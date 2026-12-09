@@ -64,6 +64,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [isNewHighScore, setIsNewHighScore] = useState<boolean>(false);
   const showSweepstakesRef = useRef(showSweepstakes);
   showSweepstakesRef.current = showSweepstakes;
+  const showInstructionsRef = useRef(showInstructions);
+  showInstructionsRef.current = showInstructions;
 
   // Initialize GameEngine
   useEffect(() => {
@@ -110,6 +112,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         showSweepstakesRef.current ||
+        showInstructionsRef.current ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {

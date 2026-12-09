@@ -2,7 +2,7 @@
  * floaki Jump - How to Play & Platform Guide
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Sparkles, Zap, Shield, Target, Crosshair, ArrowUp } from 'lucide-react';
 
 interface InstructionsModalProps {
@@ -10,25 +10,45 @@ interface InstructionsModalProps {
 }
 
 export const InstructionsModal: React.FC<InstructionsModalProps> = ({ onClose }) => {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col max-h-[90vh]">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+      className="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md"
+    >
+      <div className="relative w-full max-w-md max-h-full bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="shrink-0 flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-emerald-400" />
             <h3 className="text-lg font-bold text-white">Spielanleitung</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Schließen"
+            title="Zurück zur Startseite"
+            className="w-9 h-9 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content list */}
-        <div className="space-y-4 overflow-y-auto pr-1 flex-1 py-3 text-xs text-slate-300">
+        <div className="space-y-4 overflow-y-auto min-h-0 pr-1 flex-1 py-3 text-xs text-slate-300">
           {/* Objective */}
           <div>
             <h4 className="font-bold text-white uppercase text-[11px] tracking-wider text-emerald-400 mb-1">
@@ -132,8 +152,9 @@ export const InstructionsModal: React.FC<InstructionsModalProps> = ({ onClose })
 
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="w-full mt-2 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+          className="shrink-0 w-full mt-2 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-colors cursor-pointer"
         >
           Alles verstanden, los geht's!
         </button>
